@@ -1,0 +1,63 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ROOT="$(pwd)"
+
+DEV=0
+CLEAN=0
+for arg in "$@"; do
+  case "$arg" in
+    -d|--dev) DEV=1 ;;
+    -c|--clean) CLEAN=1 ;;
+    -h|--help)
+      echo "Usage: ./bin/test-go [-d|--dev] [-c|--clean]"
+      exit 0
+      ;;
+    *) echo "Unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+
+if [ "$CLEAN" -eq 1 ]; then
+  if [ -d "../gopurs/gopurs" ]; then
+    (cd ../gopurs/gopurs && npm run build:native)
+  elif [ -d "../gopurs" ]; then
+    (cd ../gopurs && npm run build:native)
+  fi
+fi
+
+if [ -n "${GOPURS_BIN:-}" ]; then
+  GOPURS="$GOPURS_BIN"
+elif [ -x "../gopurs/gopurs/bin/gopurs" ]; then
+  GOPURS="$ROOT/../gopurs/gopurs/bin/gopurs"
+elif [ -x "../gopurs/bin/gopurs" ]; then
+  GOPURS="$ROOT/../gopurs/bin/gopurs"
+elif command -v gopurs >/dev/null 2>&1; then
+  GOPURS="$(command -v gopurs)"
+else
+  echo "gopurs binary not found (set GOPURS_BIN, install gopurs on PATH, or place ../gopurs/gopurs/bin/gopurs)" >&2
+  exit 1
+fi
+
+if [[ "$GOPURS" == */* && "$GOPURS" != /* ]]; then
+  GOPURS="$ROOT/$GOPURS"
+fi
+
+echo "=== Running native Go FFI tests (-race) ==="
+go test -race -count=1 ./src/Tidy
+
+PROFILE_ARGS=()
+PROFILE_LABEL="release"
+if [ "$DEV" -eq 1 ]; then
+  PROFILE_ARGS=(--dev)
+  PROFILE_LABEL="dev"
+fi
+
+cd "$ROOT/test-go"
+rm -rf output .spago .cache .build
+
+echo "=== Fetching Spago dependencies ==="
+spago fetch || { echo "Spago fetch failed" >&2; exit 1; }
+
+echo "=== Compiling and running Go test suite (${PROFILE_LABEL}) ==="
+"$GOPURS" ${PROFILE_ARGS[@]+"${PROFILE_ARGS[@]}"} --main Test.GoMain -o .build/test_app
+GOGC=1000 ./.build/test_app

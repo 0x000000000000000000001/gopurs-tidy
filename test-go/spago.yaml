@@ -1,0 +1,64 @@
+package:
+  name: tidy-go-test
+  dependencies:
+    - arrays
+    - console
+    - dodo-printer
+    - effect
+    - either
+    - exceptions
+    - foldable-traversable
+    - integers
+    - language-cst-parser
+    - lists
+    - maybe
+    - numbers
+    - ordered-collections
+    - prelude
+    - refs
+    - strings
+    - tidy
+    - tuples
+
+workspace:
+  packageSet:
+    registry: 77.10.1
+  extraPackages:
+    tidy:
+      path: ..
+    arrays:
+      path: ../../gopurs/gopurs-arrays
+    console:
+      path: ../../gopurs/gopurs-console
+    effect:
+      path: ../../gopurs/gopurs-effect
+    enums:
+      path: ../../gopurs/gopurs-enums
+    exceptions:
+      path: ../../gopurs/gopurs-exceptions
+    foldable-traversable:
+      path: ../../gopurs/gopurs-foldable-traversable
+    functions:
+      path: ../../gopurs/gopurs-functions
+    integers:
+      path: ../../gopurs/gopurs-integers
+    lazy:
+      path: ../../gopurs/gopurs-lazy
+    numbers:
+      path: ../../gopurs/gopurs-numbers
+    ordered-collections:
+      path: ../../gopurs/gopurs-ordered-collections
+    partial:
+      path: ../../gopurs/gopurs-partial
+    prelude:
+      path: ../../gopurs/gopurs-prelude
+    refs:
+      path: ../../gopurs/gopurs-refs
+    st:
+      path: ../../gopurs/gopurs-st
+    strings:
+      path: ../../gopurs/gopurs-strings
+    unfoldable:
+      path: ../../gopurs/gopurs-unfoldable
+    unsafe-coerce:
+      path: ../../gopurs/gopurs-unsafe-coerce

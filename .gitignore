@@ -12,3 +12,6 @@
 /.spago
 /*.purs*
 /.vscode
+.DS_Store
+/.build/
+/.cache/

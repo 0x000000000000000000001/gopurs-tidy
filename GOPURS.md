@@ -17,11 +17,30 @@ htdocs/
 │   └── ...
 └── gopurs-tidy/
     ├── bench/           # JavaScript benchmark
-    └── bench-go/        # Go benchmark (gopurs overrides)
+    ├── bench-go/        # Go benchmark (gopurs overrides)
+    ├── bin/test-go      # Autonomous Go/gopurs test runner
+    └── test-go/         # Go test workspace (Printer, snapshots, oracle)
 ```
 
-`bench-go/spago.yaml` selects the gopurs ports with `workspace.extraPackages`.
-`bench/src` is shared by both workspaces through a symlink.
+`bench-go/spago.yaml` and `test-go/spago.yaml` select the gopurs ports with
+`workspace.extraPackages`. `bench/src` is shared by both benchmark workspaces
+through a symlink, and `test-go/src/Test/Printer.purs` symlinks `test/Printer.purs`.
+
+## Go tests
+
+Run the native Go FFI tests (`go test -race -count=1 ./src/Tidy`) and the
+gopurs-compiled PureScript test suite (`Test.Printer`, all 31 snapshot files
+with format directives, and the `bench/fixture.purs` checksum oracle):
+
+```bash
+./bin/test-go         # Release profile
+./bin/test-go --dev   # Dev profile
+```
+
+`./bin/test-go` resolves `gopurs` from `GOPURS_BIN`, `../gopurs/gopurs/bin/gopurs`,
+`../gopurs/bin/gopurs`, or `PATH`. (Named `bin/test-go` rather than `bin/test`
+because `bin/spago.yaml` is a Spago workspace package and Spago treats any
+`bin/test` path as a PureScript test source directory.)
 
 ## Prerequisites
 
@@ -42,12 +61,13 @@ node --stack-size=4000 run-js.mjs
 
 ```bash
 cd bench-go
-spago build
-node ../../gopurs/gopurs/tools/library-go-dependencies.mjs output ../../gopurs/gopurs-strings
-../../gopurs/gopurs/bin/gopurs --main Main
-(cd output && GOWORK=off GOPROXY=off GOTOOLCHAIN=local go build -mod=readonly -trimpath -o ../tidy-bench ./main)
+spago fetch
+../../gopurs/gopurs/bin/gopurs --main Main -o tidy-bench
 ./tidy-bench
 ```
+
+Pass `--emit-tcorefn` to `gopurs` if running `bench/measure.py` (which inspects
+`bench-go/output/Main/corefn.json`).
 
 The fixture is `bench/fixture.purs` (a copy of `src/Tidy/Doc.purs`, 514
 lines). `Main` parses and formats it ten times with `pageWidth: 80`, consumes

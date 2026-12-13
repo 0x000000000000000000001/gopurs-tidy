@@ -12,7 +12,7 @@ package:
 
 workspace:
   packageSet:
-    registry: 77.7.0
+    registry: 77.10.1
   extraPackages:
     tidy:
       path: ..

@@ -152,6 +152,15 @@ To accept snapshot tests:
 $ npm run test -- -a "--accept"
 ```
 
+To run the Go/`gopurs` test suite (native Go FFI tests, `Test.Printer`, all snapshot tests, and the benchmark fixture oracle):
+
+```console
+$ ./bin/test-go
+$ ./bin/test-go --dev
+```
+
+See [GOPURS.md](GOPURS.md) for layout and benchmark details.
+
 ### Generating the built-in operator table
 
 ```console
