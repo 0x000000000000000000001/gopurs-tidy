@@ -4,6 +4,7 @@ import Prelude
 
 import Data.Foldable (foldl, for_)
 import Data.List (List(..))
+import Data.String.CodeUnits as CodeUnits
 import Dodo (Doc, Printer(..))
 import Dodo as Dodo
 import Effect (Effect)
@@ -13,6 +14,8 @@ import Tidy.Printer as Printer
 main :: Effect Unit
 main = do
   let
+    highSurrogate = CodeUnits.take 1 "😀"
+    lowSurrogate = CodeUnits.drop 1 "😀"
     Printer printer = Printer.plainText :: Printer Printer.Buffer Unit String
     write = printer.writeText 0
     fragments =
@@ -20,9 +23,9 @@ main = do
       , [ "", "" ]
       , [ "ab", "", "cd", "\n", "ef" ]
       , [ "hé", "λ", "😀", "終" ]
-      , [ "\xD83D", "\xDE00" ]
-      , [ "x\xD83D", "", "\xDE00y" ]
-      , [ "\xDE00", "z", "\xD83D" ]
+      , [ highSurrogate, lowSurrogate ]
+      , [ "x" <> highSurrogate, "", lowSurrogate <> "y" ]
+      , [ lowSurrogate, "z", highSurrogate ]
       ]
 
   for_ fragments \parts -> do
@@ -32,15 +35,15 @@ main = do
     check "repeated flush" expected (printer.flushBuffer buffer)
 
   let
-    base = write "prefix\xD83D" printer.emptyBuffer
-    left = write "\xDE00L" base
+    base = write ("prefix" <> highSurrogate) printer.emptyBuffer
+    left = write (lowSurrogate <> "L") base
     right = write "R" base
     extended = write "2" left
 
   check "shared prefix, left" "prefix😀L" (printer.flushBuffer left)
-  check "shared prefix, right" "prefix\xD83DR" (printer.flushBuffer right)
+  check "shared prefix, right" ("prefix" <> highSurrogate <> "R") (printer.flushBuffer right)
   check "shared prefix, extended" "prefix😀L2" (printer.flushBuffer extended)
-  check "shared prefix remains intact" "prefix\xD83D" (printer.flushBuffer base)
+  check "shared prefix remains intact" ("prefix" <> highSurrogate) (printer.flushBuffer base)
   check "empty buffer remains intact" "" (printer.flushBuffer printer.emptyBuffer)
 
   let
